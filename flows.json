@@ -1,1 +1,142 @@
-[]
+[
+    {
+        "id": "c8b90faf85d0e654",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "0b4d2470fea4ae40",
+        "type": "postgresDB",
+        "name": "keycloak@postgres:5432/keycloak",
+        "throwErrors": true,
+        "throwErrorsFieldType": "bool",
+        "host": "postgres",
+        "hostFieldType": "str",
+        "port": 5432,
+        "portFieldType": "num",
+        "database": "keycloak",
+        "databaseFieldType": "str",
+        "ssl": "false",
+        "sslFieldType": "bool",
+        "max": 10,
+        "maxFieldType": "num",
+        "min": 1,
+        "minFieldType": "num",
+        "idle": 1000,
+        "idleFieldType": "num",
+        "connectionTimeout": 10000,
+        "connectionTimeoutFieldType": "num",
+        "user": "keycloak",
+        "userFieldType": "str",
+        "password": "keycloak",
+        "passwordFieldType": "str"
+    },
+    {
+        "id": "b8a23f219779d239",
+        "type": "http in",
+        "z": "c8b90faf85d0e654",
+        "name": "查询用户",
+        "url": "/api/users",
+        "method": "get",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 300,
+        "y": 300,
+        "wires": [
+            [
+                "fa457ba21cba58cc"
+            ]
+        ]
+    },
+    {
+        "id": "fa457ba21cba58cc",
+        "type": "function",
+        "z": "c8b90faf85d0e654",
+        "name": "build select",
+        "func": "const minAge = Number.parseInt(msg.req.query.min_age || '0', 10) || 0;\n\nmsg.minAge = minAge;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 490,
+        "y": 300,
+        "wires": [
+            [
+                "9df6ddacb2a5c469",
+                "a529a31b06508ee2"
+            ]
+        ]
+    },
+    {
+        "id": "9df6ddacb2a5c469",
+        "type": "postgrestor",
+        "z": "c8b90faf85d0e654",
+        "name": "pg",
+        "query": "SELECT id, name, age FROM users WHERE age >= {{ msg.minAge }};",
+        "postgresDB": "0b4d2470fea4ae40",
+        "output": true,
+        "outputs": 1,
+        "throwErrors": false,
+        "x": 670,
+        "y": 300,
+        "wires": [
+            [
+                "85c8e6c7a77e8d49"
+            ]
+        ]
+    },
+    {
+        "id": "85c8e6c7a77e8d49",
+        "type": "function",
+        "z": "c8b90faf85d0e654",
+        "name": "shape result",
+        "func": "const rows =\n    (msg.payload && Array.isArray(msg.payload) && msg.payload[0] && msg.payload[0].rows)\n    || msg.rows\n    || (msg.payload && msg.payload.rows)\n    || msg.payload;\n\nmsg.payload = rows ?? [];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 850,
+        "y": 300,
+        "wires": [
+            [
+                "95f3115bf0fee35a"
+            ]
+        ]
+    },
+    {
+        "id": "95f3115bf0fee35a",
+        "type": "http response",
+        "z": "c8b90faf85d0e654",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 1050,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "a529a31b06508ee2",
+        "type": "debug",
+        "z": "c8b90faf85d0e654",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 640,
+        "y": 200,
+        "wires": []
+    }
+]
